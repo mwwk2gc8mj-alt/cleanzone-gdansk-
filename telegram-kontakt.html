@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>CleanZone · Kontakt</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;background:#f4f6f7;color:#152026;margin:0;padding:24px;min-height:85vh;display:grid;place-items:center}main{box-sizing:border-box;max-width:29rem;width:100%;padding:24px;border:1px solid #dfe5e7;border-radius:20px;background:white}h1{font-size:25px;margin:0}p{margin:12px 0}.action,button{box-sizing:border-box;display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;text-align:center;cursor:pointer;margin-top:12px}.action{background:#153b32;color:white;text-decoration:none}button{background:#edf4f0;color:#153b32}textarea{box-sizing:border-box;width:100%;font:inherit;margin-top:8px;min-height:6rem}small{display:block;color:#43545a;margin-top:14px}[hidden]{display:none!important}</style></head>
+<body><main><h1>CleanZone · Kontakt</h1><p id="status">Otwórz przycisk z powiadomienia na Telegramie.</p><a id="open" class="action" hidden></a><button type="button" id="copy" hidden>Skopiuj tekst SMS</button><textarea id="draft" readonly hidden aria-label="Treść SMS"></textarea><small id="note" hidden></small></main>
+<script>
+(() => {
+  const match = /^#(sms|call)\/([1-9]\d{9,14})$/.exec(location.hash);
+  history.replaceState(null,'',location.pathname);
+  if (!match) return;
+  const mode=match[1], number='+'+match[2];
+  const $=id=>document.getElementById(id);
+  const a=$('open'), status=$('status'), note=$('note');
+  status.textContent=number;
+  a.hidden=false; note.hidden=false;
+  if(mode==='call'){
+    a.textContent='Zadzwoń';
+    a.href='tel:'+number;
+    note.textContent='Otwiera aplikację telefonu. Połączenie wykonujesz samodzielnie.';
+    return;
+  }
+  const msg='Dzień dobry! Tu Mikita z CleanZone. Piszę w sprawie zgłoszenia dotyczącego prania tapicerki. Co mamy wyczyścić? Chętnie podam orientacyjną cenę.';
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  a.textContent='Otwórz Wiadomości';
+  a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
+  note.textContent='Jeśli tekst się nie pojawi, skopiuj go i wklej w Wiadomościach. Nic nie wysyła się automatycznie.';
+  const box=$('draft'), copy=$('copy');
+  box.hidden=false; box.value=msg; copy.hidden=false;
+  copy.addEventListener('click',async()=>{
+    try { await navigator.clipboard.writeText(msg); copy.textContent='Skopiowano'; }
+    catch (_) { box.focus(); box.select(); }
+  });
+})();
+</script></body></html>
