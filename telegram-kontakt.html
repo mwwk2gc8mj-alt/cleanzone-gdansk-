@@ -4,6 +4,7 @@
 <body><main><h1>CleanZone · Kontakt</h1><p id="status">Otwórz przycisk z powiadomienia na Telegramie.</p><a id="open" class="action" hidden></a><button type="button" id="copy" hidden>Skopiuj tekst SMS</button><textarea id="draft" readonly hidden aria-label="Treść SMS"></textarea><small id="note" hidden></small></main>
 <script>
 (() => {
+  const render = () => {
   const match = /^#(sms|call)\/([1-9]\d{9,14})$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
   if (!match) return;
@@ -12,6 +13,7 @@
   const a=$('open'), status=$('status'), note=$('note');
   status.textContent=number;
   a.hidden=false; note.hidden=false;
+  $('copy').hidden=true; $('draft').hidden=true;
   if(mode==='call'){
     a.textContent='Zadzwoń';
     a.href='tel:'+number;
@@ -25,9 +27,13 @@
   note.textContent='Jeśli tekst się nie pojawi, skopiuj go i wklej w Wiadomościach. Nic nie wysyła się automatycznie.';
   const box=$('draft'), copy=$('copy');
   box.hidden=false; box.value=msg; copy.hidden=false;
-  copy.addEventListener('click',async()=>{
+  copy.textContent='Skopiuj tekst SMS';
+  copy.onclick=async()=>{
     try { await navigator.clipboard.writeText(msg); copy.textContent='Skopiowano'; }
     catch (_) { box.focus(); box.select(); }
-  });
+  };
+  };
+  addEventListener('hashchange', render);
+  render();
 })();
 </script></body></html>
