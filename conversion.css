@@ -13,8 +13,10 @@
 .hero-visual .material-note>span{color:#e1c756;font-size:34px}
 .hero-footer{border-top-color:#ffffff12}
 .hero-actions{flex-wrap:wrap}
-.quote-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;flex-basis:100%}
-.quote-links a{padding-block:5px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.quote-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex-basis:100%;max-width:400px}
+.quote-links .button{gap:8px;min-height:48px;padding:10px 12px;color:#202116;background:#f5efdf;line-height:1.3}
+.quote-links .button.quote-whatsapp{background:#dcefd6}
+.quote-links .button span[aria-hidden]{font-size:16px}
 .hero-trust{margin:20px 0 14px;color:#ffd600;font-size:14px}
 .hero-trust small{display:block;font-size:10px;color:#bcbdae;margin-top:5px}
 .booking-quote{border:1px solid #d9e1bf;border-radius:10px;background:#f5f6ed;padding:13px 16px;color:#182112}
