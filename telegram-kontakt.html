@@ -5,9 +5,9 @@
 <script>
 (() => {
   const render = () => {
-  const match = /^#(sms|call)\/([1-9]\d{9,14})$/.exec(location.hash);
+  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta))?$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
-  if (!match) return;
+  if (!match || (match[1]==='call' && match[3])) return;
   const mode=match[1], number='+'+match[2];
   const $=id=>document.getElementById(id);
   const a=$('open'), status=$('status'), note=$('note');
@@ -20,7 +20,9 @@
     note.textContent='Otwiera aplikację telefonu. Połączenie wykonujesz samodzielnie.';
     return;
   }
-  const msg='Dzień dobry! Tu Mikita z CleanZone. Piszę w sprawie zgłoszenia dotyczącego prania tapicerki. Co mamy wyczyścić? Chętnie podam orientacyjną cenę.';
+  const source=match[3];
+  const where = source === 'fb' ? ' na Facebooku' : source === 'ig' ? ' na Instagramie' : '';
+  const msg = 'Dzień dobry, tu Mikita z CleanZone. Dziękuję za zgłoszenie' + where + '. Kanapa 2-os. – 180 zł, narożnik L – 240–260 zł. Co wycenić?';
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   a.textContent='Otwórz Wiadomości';
   a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
@@ -32,6 +34,9 @@
     try { await navigator.clipboard.writeText(msg); copy.textContent='Skopiowano'; }
     catch (_) { box.focus(); box.select(); }
   };
+  if (source) {
+    try { location.assign(a.href); } catch (_) { /* The manual link remains available. */ }
+  }
   };
   addEventListener('hashchange', render);
   render();
