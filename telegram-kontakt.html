@@ -22,7 +22,7 @@
   }
   const source=match[3];
   const where = source === 'fb' ? ' na Facebooku' : source === 'ig' ? ' na Instagramie' : '';
-  const msg = 'Dzień dobry, tu Mikita z CleanZone. Dziękuję za zgłoszenie' + where + '. Kanapa 2-os. – 180 zł, narożnik L – 240–260 zł. Co wycenić?';
+  const msg = 'Dzień dobry, tu CleanZone. Dziękujemy za zgłoszenie' + where + '. Czy chodzi o pranie kanapy, narożnika czy innego mebla?';
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   a.textContent='Otwórz Wiadomości';
   a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
