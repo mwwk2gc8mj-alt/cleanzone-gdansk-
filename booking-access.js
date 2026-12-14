@@ -41,6 +41,11 @@
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href="#bookingForm"]');
+    if (dialog.open && event.target.closest('#selectionSummary a[href="#cennik"]')) {
+      opener = null;
+      dialog.close();
+      return;
+    }
     if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       if (open(link)) event.preventDefault();
     }

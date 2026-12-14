@@ -135,3 +135,82 @@
 @media(max-width:760px){.pricing .section-heading{margin-bottom:12px}.price-guidance{font-size:13px}}
 .price-guidance div{display:flex;flex-wrap:wrap;column-gap:20px}
 .price-guidance a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* Home quote and photo preview */
+.hero .hero-sub{margin:0 0 8px}
+.hero-prices{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 22px;line-height:1.55;font-size:16px}
+.hero-prices span{white-space:nowrap}
+.hero-prices b{color:var(--yellow)}
+.hero-actions{gap:12px;max-width:400px}
+.hero-actions>.yellow-button{width:100%;justify-content:space-between}
+.hero-result{position:absolute;z-index:3;right:6%;bottom:6%;display:flex;gap:2px;width:52%;border:1px solid #ffffff36;border-radius:14px;overflow:hidden}
+.hero-result>span{position:relative;flex:1;aspect-ratio:1.45;overflow:hidden}
+.hero-result img{position:absolute;top:-15%;width:100%;height:130%;object-fit:cover}
+.hero-result b{position:absolute;bottom:9px;left:9px;background:#121310e8;color:white;font-size:12px;padding:5px 10px;border-radius:6px}
+.hero-result span:last-child b{background:var(--yellow);color:var(--ink)}
+.reviews.section-pad{padding-block:44px}
+.reviews .section-heading{margin-bottom:22px}
+.reviews .section-heading h2{font-size:clamp(30px,3vw,46px)}
+.review-grid blockquote{margin:14px 0 20px}
+
+/* Keep the whole card tappable for the first selection. */
+.price-bottom{flex-direction:column;align-items:stretch;gap:10px}
+.quantity{display:flex;align-items:center;justify-content:space-between;gap:3px}
+.quantity .choose-service{width:100%;justify-content:space-between;padding-inline:12px}
+.quantity .choose-service span:last-child,.remove-unit{font-size:22px;line-height:1}
+.selected .choose-service,.remove-unit{display:flex;justify-content:center;align-items:center;width:44px;min-width:44px;height:44px;padding:0;border-radius:7px}
+.selected .choose-service span:first-child,.selected .choose-service::after{display:none}
+.selected .choose-service:focus-visible{outline:3px solid #6751bf}
+.remove-unit{border:1px solid #14190d32;background:#eceee3;color:var(--ink);cursor:pointer}
+.price-card.selected{cursor:default}
+.unit-count{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.selection-summary{margin-bottom:12px;font-size:14px;line-height:1.45}
+.selection-summary>div{display:flex;gap:6px 20px;flex-wrap:wrap}
+.selection-summary a,.selection-summary button{display:inline-flex;align-items:center;color:var(--yellow);padding:0;margin:0;min-height:40px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.selection-summary button{color:#d5d6ca}
+#bookingForm .form-grid{row-gap:14px}
+#bookingForm .form-grid label{font-size:13px}
+#bookingForm .drying-option{padding:12px}
+#bookingForm .booking-quote p:first-child{font-size:15px}
+#toastQuote{font-size:14px;font-weight:650;color:white}
+.selection-toast a{display:flex;align-items:center;justify-content:center;min-height:44px}
+.selection-toast #toastText{display:block;max-height:3em;overflow:auto}
+@media(min-width:761px) and (max-width:1050px){
+ .hero-result{bottom:2%;width:65%}
+ .hero-visual .floating-price{bottom:27%}
+}
+@media(max-width:760px){
+ .hero-copy{padding-top:26px}
+ .hero .eyebrow,.hero-copy h1{margin-bottom:14px}
+ .hero-prices{font-size:clamp(13px,3.55vw,16px);gap:2px 12px;margin-bottom:16px}
+ .hero-actions{max-width:none;gap:10px}
+ .hero-actions .quote-links{max-width:none}
+ .hero-actions .quote-links .button{padding:10px;gap:4px;min-height:46px;font-size:13px}
+ .hero-trust,.hero-facts{margin:13px 0 0}
+ .hero-visual{margin:18px 0 20px;aspect-ratio:auto;min-height:0}
+ .hero-visual>:not(.hero-result){display:none}
+ .hero-result{position:relative;right:auto;bottom:auto;width:100%}
+ .hero-result>span{aspect-ratio:1.23}
+ .hero-footer{display:none}
+ .reviews.section-pad{padding-block:22px}
+ .reviews .section-heading{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+ .reviews .eyebrow{margin-bottom:0}
+ .reviews .section-heading h2{display:none}
+ .review-rating{margin:0;gap:6px 10px}
+ .review-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
+ .review-grid figure{flex:0 0 86%;scroll-snap-align:start;padding:16px}
+ .review-grid blockquote{font-size:15px;margin-block:10px}
+ .reviews-bottom{margin-top:12px;gap:10px}
+ .selection-toast{width:100%;max-width:none;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0}
+ .selection-toast a{font-size:12px;max-width:135px}
+ .mobile-dock:has(+ .selection-toast:not([hidden])){visibility:hidden;pointer-events:none}
+}
+@media(max-width:365px){
+ .hero-actions .quote-links .button{font-size:12px;padding:8px}
+ .hero-actions .quote-links .button span{display:none}
+ .hero-prices{display:grid;font-size:14px}
+ .quantity .choose-service{padding-inline:7px}
+ .selected .quantity .choose-service{padding:0}
+ .selection-toast a{min-width:100px;max-width:108px}
+ #toastQuote{font-size:12px}
+}

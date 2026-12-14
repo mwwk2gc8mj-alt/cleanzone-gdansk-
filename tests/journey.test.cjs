@@ -21,7 +21,7 @@ function setup(saved = null) {
       addEventListener:(name,fn) => docHandlers[name] = fn}};
   ctx.window=ctx;ctx.cleanzoneMeasurement=(name,params) => { events.push(['event',name,params]); return true; };
   vm.runInNewContext(source,ctx);
-  return {ctx,events,formHandlers,error:event=>handlers.error(event),consent:allowed => handlers['cleanzone:measurement-consent']({detail:{allowed}}),
+  return {ctx,events,formHandlers,click:el=>docHandlers.click({target:{closest:()=>el}}),error:event=>handlers.error(event),consent:allowed => handlers['cleanzone:measurement-consent']({detail:{allowed}}),
     view:(target=section) => observer([{target,isIntersecting:true,boundingClientRect:{height:3000,width:390},intersectionRect:{height:600,width:390}}]),
     flush:() => {const callbacks=[...timers.values()];timers.clear();callbacks.forEach(fn=>fn());}};
 }
@@ -121,4 +121,17 @@ test('measurement reads validity without firing browser invalid events on blur o
   assert.equal(s.events.filter(e=>e[1]==='booking_field_complete').length,0);
   field.validity.valid=true;s.formHandlers.focusout({target:field});
   assert.equal(s.events.filter(e=>e[1]==='booking_field_complete').length,1);
+});
+test('contact clicks are distinct, consent gated and contain no message or phone',()=>{
+  const s=setup();
+  const link=href=>({closest:()=>null,classList:{contains:()=>false},matches:()=>false,hasAttribute:()=>false,getAttribute:()=>href});
+  const sms=link('sms:+48000000000?body=private');
+  s.click(sms);
+  assert.equal(s.events.length,0);
+  s.consent(true);
+  s.events.length=0;
+  s.click(sms);
+  s.click(link('https://wa.me/48000000000?text=private'));
+  assert.deepEqual(s.events.map(event=>event[1]),['sms_click','whatsapp_click']);
+  assert.doesNotMatch(JSON.stringify(s.events),/000000|private/);
 });

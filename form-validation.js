@@ -51,6 +51,7 @@
     function updateCityRequirement() {
       city.required = area.value === 'other';
       cityRequired.hidden = !city.required;
+      document.getElementById('cityOptional')?.toggleAttribute('hidden', city.required);
       validate(city);
       if (city.validity.valid) clear(city);
       else if (city.getAttribute('aria-invalid') === 'true') show(city);
@@ -64,6 +65,8 @@
     if (!labels[field.name]) return;
     // Native bubbles can be outside the dialog's scroll viewport. Use persistent inline text.
     event.preventDefault();
+    const extra = field.closest('details');
+    if (extra) extra.open = true;
     show(field);
     if (pendingFocus) return;
     pendingFocus = true;

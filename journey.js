@@ -9,7 +9,7 @@
   const sections = new Set(['home','cleaning-story','drying-story','cennik','efekty','opinie','jak-dzialamy','faq','rezerwacja','warunki','bookingForm']);
   const actions = new Set(['menu','clear_selection','privacy','instagram','google_reviews','partners','local_area','home','drying','process','results','faq']);
   const locations = new Set(['header','hero','prices','drying','results','reviews','process','faq','form','footer','dock','selection_toast','partner_offer','local_page','page']);
-  const names = new Set(['section_view','view_pricing','form_view','price_view','price_filter','select_service','remove_service','booking_cta_click','booking_form_open','booking_form_close','booking_form_scroll','booking_form_start','booking_field_complete','booking_validation_error','booking_submit_click','booking_submit_attempt','booking_submit_error','booking_submit_success','phone_click','faq_open','before_after_interaction','drying_option','scroll_depth','site_error','navigation_click','interaction_click']);
+  const names = new Set(['section_view','view_pricing','form_view','price_view','price_filter','select_service','remove_service','booking_cta_click','booking_form_open','booking_form_close','booking_form_scroll','booking_form_start','booking_field_complete','booking_validation_error','booking_submit_click','booking_submit_attempt','booking_submit_error','booking_submit_success','phone_click','sms_click','whatsapp_click','faq_open','before_after_interaction','drying_option','scroll_depth','site_error','navigation_click','interaction_click']);
   const scripts = new Set(['app.js','partners.js','scene.js','drying-scene.js','drying-price.js','journey.js','ads.js','clarity.js','meta.js','booking-access.js']);
   let allowed = false;
   try { const saved = JSON.parse(localStorage.getItem(consentKey)); allowed = saved?.choice === 'yes' && saved.expires > Date.now(); } catch (_) {}
@@ -88,6 +88,8 @@
     if (element.matches('.menu-toggle')) track('interaction_click', {action_id:'menu',action_location:'header'});
     if (element.closest('#selectionSummary') && element.tagName === 'BUTTON') track('interaction_click', {action_id:'clear_selection',action_location:'form'});
     if (href.startsWith('tel:')) track('phone_click', {action_location:actionLocation});
+    else if (href.startsWith('sms:')) track('sms_click', {action_location:actionLocation});
+    else if (href.startsWith('https://wa.me/')) track('whatsapp_click', {action_location:actionLocation});
     else if (/#(?:rezerwacja|bookingForm)$/.test(href)) track('booking_cta_click', {action_location:actionLocation});
     else if (href.includes('#')) {
       const id = href.slice(href.lastIndexOf('#')+1);
@@ -97,10 +99,11 @@
       if (destination) track('interaction_click', {action_id:destination,action_location:actionLocation});
     }
     if (element.matches('.price-filters button')) track('price_filter', {filter_id:element.dataset.filter});
-    if (element.matches('.choose-service')) track(element.getAttribute('aria-pressed') === 'true' ? 'remove_service' : 'select_service', {service_id:element.dataset.service,action_location:'prices'});
+    if (element.matches('.choose-service')) track('select_service', {service_id:element.dataset.service,action_location:'prices'});
+    if (element.matches('.remove-unit')) track('remove_service', {service_id:element.dataset.remove, action_location:'prices'});
     if (element.hasAttribute('data-tier')) track('select_service', {service_id:element.dataset.tier,action_location:'partner_offer'});
     if (element.hasAttribute('data-add-drying')) track('drying_option', {option_selected:true,action_location:actionLocation});
-  }, true); // Capture sees the selection state before the existing UI toggles it.
+  }, true);
   const form = document.getElementById('bookingForm');
   if (form) {
     form.addEventListener('input', event => { if (fields.has(event.target.name || event.target.id)) start(); });

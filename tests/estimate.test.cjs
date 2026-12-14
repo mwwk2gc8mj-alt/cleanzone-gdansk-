@@ -18,3 +18,8 @@ test('drying uses the cleaning subtotal and handles threshold crossings',()=>{
   assert.equal(estimate(['cornerl','mattress2'],true).drying,'confirm');
   assert.equal(estimate(['cornerl','mattress2'],true).total,null);
 });
+test('quantities count before the minimum and one drying fee per order',()=>{
+  assert.deepEqual(estimate(['chair','chair'],false).total,[150,150]);
+  assert.deepEqual(estimate(['sofa2','sofa2'],true).total,[410,410]);
+  assert.deepEqual(estimate(['sofa2','sofa2','chair'],true),{cleaning:[400,400],drying:'free',total:[400,400]});
+});

@@ -69,82 +69,139 @@
   }));
   $$('a[href="#cennik"]:not([data-price-filter])').forEach(link => link.addEventListener('click', () => showPrices('all')));
 
-  const chosen = new Map(); const form = $('#bookingForm'); const select = $('#serviceSelect');
-  const summary = $('#selectionSummary'); const toast = $('.selection-toast');
+  const form = $('#bookingForm');
+  const select = $('#serviceSelect');
+  const summary = $('#selectionSummary');
+  const toast = $('.selection-toast');
   const drying = $('#expressDrying');
-  function dryingSubtotal() {
-    return window.cleanzoneDryingPrice.selection(chosen.size ? [...chosen.keys()] : select.value ? [select.value] : []);
+  // One line per type in the request, one price per item in the existing estimator.
+  const chosen = new Map();
+  const controls = new Map();
+  function selectionText() {
+    return [...chosen].map(([id,n]) => controls.get(id).title + (n > 1 ? ' × ' + n : '')).join(', ');
+  }
+  function selectedIds() {
+    if (!chosen.size) return select.value ? [select.value] : [];
+    return [...chosen].flatMap(([id,n]) => Array(n).fill(id));
   }
   function renderDrying() {
-    const subtotal = dryingSubtotal();
-    const quote = subtotal === null ? null : window.cleanzoneDryingPrice.quote(subtotal, drying.checked);
-    const free = quote !== null && quote.cleaning >= 400;
-    $('#dryingOptionLabel').textContent = free ? 'Ekspresowe suszenie — GRATIS ✓' : 'Ekspresowe suszenie +50 zł';
-    let copy = 'Ostateczną cenę prania i suszenia potwierdzimy przed wizytą.';
-    if (drying.checked && subtotal !== null) {
-      copy = `Wybrane meble: pranie od ${quote.cleaning} zł. Suszenie: ${free ? 'GRATIS' : '+50 zł jednorazowo'}. `;
-      // Range/from prices may cross the free-drying threshold: do not show a false minimum total.
-      copy += free ? 'Próg 400 zł osiągnięty już przy cenach wyjściowych.' : 'Jeśli potwierdzona cena samego prania osiągnie 400 zł, suszenie będzie GRATIS.';
-      copy += ' Kwotę końcową potwierdzimy po wycenie.';
-    } else if (drying.checked) copy = 'Suszenie: +50 zł za całe zamówienie albo GRATIS przy potwierdzonej cenie samego prania od 400 zł. Opisz liczbę i rodzaj mebli powyżej — potwierdzimy wycenę.';
-    $('#dryingEstimate').textContent = copy;
-    const ids = chosen.size ? [...chosen.keys()] : select.value ? [select.value] : [];
-    const estimate = window.cleanzoneDryingPrice.estimate(ids,drying.checked);
-    const amount = value => new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2}).format(value);
-    const range = values => values[1] === null ? `od ${amount(values[0])} zł` : values[0] === values[1] ? `${amount(values[0])} zł` : `${amount(values[0])}–${amount(values[1])} zł`;
+    const estimate = window.cleanzoneDryingPrice.estimate(selectedIds(), drying.checked);
+    const free = estimate && estimate.cleaning[0] >= 400;
+    $('#dryingOptionLabel').textContent = free ? 'Ekspresowe suszenie — GRATIS' : 'Ekspresowe suszenie +50 zł';
+    const range = ([min,max]) => max === null ? 'od ' + min + ' zł' : min === max ? min + ' zł' : min + '–' + max + ' zł';
     const output = $('#bookingQuote');
-    if (output) {
-      output.replaceChildren();
-      const line = (label,text) => { const p=document.createElement('p'); const strong=document.createElement('strong');strong.textContent=label+' ';p.append(strong,text);output.append(p); };
-      if (estimate) {
-        line('Pranie:',range(estimate.cleaning));
-        line('Suszenie:',estimate.drying === 'none' ? 'nie wybrano' : estimate.drying === 'free' ? 'GRATIS' : estimate.drying === 'paid' ? '+50 zł za całe zamówienie' : '+50 zł lub GRATIS, jeśli samo pranie wyniesie min. 400 zł');
-        if (estimate.total) line('Razem orientacyjnie:',range(estimate.total));
-        line('Minimum 150 zł uwzględnione.','Cenę i zakres potwierdzimy przed wizytą.');
-      } else line('Wycena po zdjęciu lub rozmowie.','Minimum zamówienia: 150 zł. Suszenie opcjonalnie +50 zł albo GRATIS przy praniu od 400 zł.');
+    output.replaceChildren();
+    output.hidden = !select.value;
+    const line = (label,text) => {
+      const p = document.createElement('p');
+      const strong = document.createElement('strong');
+      strong.textContent = label;
+      p.append(strong, ' ' + text);
+      output.append(p);
+    };
+    let price = 'Wycena po ustaleniu szczegółów';
+    if (estimate) {
+      price = 'Pranie ' + range(estimate.cleaning);
+      if (drying.checked) {
+        line('Pranie:', range(estimate.cleaning));
+        if (estimate.drying === 'confirm') {
+          line('Suszenie:', '+50 zł lub gratis, jeśli samo pranie wyniesie min. 400 zł.');
+          price += ' · suszenie do potwierdzenia';
+        } else {
+          line('Suszenie:', free ? 'GRATIS' : '+50 zł za całe zamówienie');
+          price = 'Razem ' + range(estimate.total);
+        }
+      }
+      if (estimate.total) line('Razem orientacyjnie:', range(estimate.total));
+      line('Minimum 150 zł uwzględnione.', 'Cenę potwierdzimy przed wizytą.');
+    } else {
+      line('Wycena po ustaleniu szczegółów.', chosen.has('rug') ? 'Podaj wymiary dywanu w uwagach.' : 'Minimum zamówienia to 150 zł.');
     }
-    const toastQuote = $('#toastQuote');
-    if (toastQuote) toastQuote.textContent = estimate ? `Pranie ${range(estimate.cleaning)} · cenę potwierdzimy` : 'Cenę potwierdzimy po zdjęciu lub rozmowie';
+    $('#toastQuote').textContent = price;
   }
   drying.addEventListener('change', renderDrying);
   $$('[data-add-drying]').forEach(link => link.addEventListener('click', () => { drying.checked = true; renderDrying(); }));
-  renderDrying();
+
   function renderSelection() {
-    summary.replaceChildren(); summary.hidden = chosen.size === 0;
-    if (chosen.size) {
-      const heading = document.createElement('strong'); heading.textContent = 'Wybrane meble: '; summary.append(heading, [...chosen.values()].join(', '));
-      summary.append(document.createElement('br'));
-      const clear = document.createElement('button'); clear.type = 'button'; clear.textContent = 'Wyczyść wybór';
-      clear.addEventListener('click', () => { chosen.clear(); select.value = ''; renderSelection(); }); summary.append(clear);
+    const hasItems = chosen.size > 0;
+    for (const [id, {plus,minus,count,title,card}] of controls) {
+      const n = chosen.get(id) || 0;
+      card.classList.toggle('selected', n > 0);
+      minus.hidden = count.hidden = !n;
+      count.textContent = String(n);
+      plus.setAttribute('aria-label', (n ? 'Dodaj kolejną sztukę: ' : 'Wybierz: ') + title + (n ? ', wybrano ' + n : ''));
+      plus.firstElementChild.textContent = n ? '' : 'Wybierz';
+      plus.lastElementChild.textContent = '+';
     }
-    $$('.choose-service').forEach(b => {
-      const active = chosen.has(b.dataset.service), card = b.closest('.price-card');
-      b.setAttribute('aria-pressed', String(active));
-      b.setAttribute('aria-label', `${active ? 'Usuń z wyboru' : 'Wybierz'}: ${card.querySelector('h3').textContent}`);
-      card.classList.toggle('selected', active);
-      b.querySelector('span:first-child').textContent = active ? 'Wybrano' : 'Wybierz';
-      b.querySelector('span:last-child').textContent = active ? '✓' : '↗';
-    });
-    if (chosen.size === 1) select.value = [...chosen.keys()][0];
-    if (chosen.size > 1) select.value = 'multiple';
-    if (!chosen.size) { toast.hidden = true; }
+    if (hasItems) select.value = chosen.size === 1 ? chosen.keys().next().value : 'multiple';
+    select.closest('label').hidden = hasItems;
+    summary.hidden = !hasItems;
+    summary.replaceChildren();
+    toast.hidden = !hasItems || $('#quickBookingDialog').open;
+    if (hasItems) {
+      const description = selectionText();
+      $('#toastText').textContent = 'Wybrano: ' + description;
+      const heading = document.createElement('strong');
+      heading.textContent = 'Wybrano: ';
+      const edit = document.createElement('a');
+      edit.href = '#cennik';
+      edit.addEventListener('click', () => showPrices('all'));
+      edit.textContent = 'Zmień wybór';
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.textContent = 'Wyczyść wybór';
+      clear.addEventListener('click', () => {
+        chosen.clear();
+        select.value = '';
+        renderSelection();
+        select.focus();
+      });
+      const links = document.createElement('div');
+      links.append(edit,clear);
+      summary.append(heading,description,links);
+    }
     renderDrying();
   }
-  $$('.choose-service').forEach(button => button.addEventListener('click', () => {
-    const id = button.dataset.service;
-    if (chosen.has(id)) { chosen.delete(id); if (!chosen.size) select.value = ''; }
-    else chosen.set(id, button.closest('.price-card').querySelector('h3').textContent);
-    renderSelection();
-    if (chosen.size) { $('#toastText').textContent = `Wybrano: ${[...chosen.values()].join(', ')}`; toast.hidden = false; }
-  }));
+  for (const plus of $$('.choose-service')) {
+    const id = plus.dataset.service;
+    const card = plus.closest('.price-card');
+    const title = card.querySelector('h3').textContent;
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.className = 'remove-unit';
+    minus.dataset.remove = id;
+    minus.setAttribute('aria-label', 'Odejmij jedną sztukę: ' + title);
+    minus.textContent = '−';
+    const count = document.createElement('span');
+    count.className = 'unit-count';
+    const wrap = document.createElement('div');
+    wrap.className = 'quantity';
+    plus.before(wrap);
+    plus.removeAttribute('aria-pressed');
+    wrap.append(minus,count,plus);
+    controls.set(id,{plus,minus,count,title,card});
+    plus.addEventListener('click', () => {
+      chosen.set(id,(chosen.get(id) || 0) + 1);
+      renderSelection();
+    });
+    minus.addEventListener('click', () => {
+      const n = chosen.get(id) - 1;
+      if (n) chosen.set(id,n);
+      else {
+        chosen.delete(id);
+        if (!chosen.size) select.value = '';
+      }
+      renderSelection();
+      if (!n) plus.focus({preventScroll:true});
+    });
+  }
   select.addEventListener('change', () => {
-    // A manual selection replaces the earlier set, including the generic "several items" option.
     chosen.clear();
-    const card = document.getElementById('price-' + select.value);
-    if (card) chosen.set(select.value, card.querySelector('h3').textContent);
+    if (controls.has(select.value)) chosen.set(select.value,1);
+    if (select.value === 'multiple' || select.value === 'other' || select.value === 'rug') $('.booking-extra').open = true;
     renderSelection();
   });
-  $('.selection-toast a').addEventListener('click', () => { toast.hidden = true; });
+  renderSelection();
 
   $$('.compare-images input').forEach(range => { range.addEventListener('input', () => range.closest('.compare-images').style.setProperty('--split', `${range.value}%`)); });
   const dock = $('.mobile-dock');
@@ -197,10 +254,12 @@
     const {serviceArea, ...data} = Object.fromEntries(new FormData(form));
     const locality = data.city.trim();
     data.city = serviceArea === 'other' ? locality : [serviceArea, locality].filter(Boolean).join(' — ');
-    const selectedDescription = [...chosen.values()].join(', ');
+    // The booking API needs an explicit name field even if the visitor omits it.
+    data.name = data.name.trim() || 'Nie podano';
+    const selectedDescription = selectionText();
     data.service = selectedDescription || select.selectedOptions[0].textContent;
     if (drying.checked) {
-      const subtotal = dryingSubtotal();
+      const subtotal = window.cleanzoneDryingPrice.selection(selectedIds());
       const quote = subtotal === null ? null : window.cleanzoneDryingPrice.quote(subtotal, true);
       data.service += quote !== null && quote.cleaning >= 400
         ? ' | Ekspresowe suszenie: GRATIS (pranie od 400 zł)'
