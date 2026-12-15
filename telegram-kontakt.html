@@ -5,7 +5,7 @@
 <script>
 (() => {
   const render = () => {
-  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta))?$/.exec(location.hash);
+  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta|v2[23lumx][gdsio]))?$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
   if (!match || (match[1]==='call' && match[3])) return;
   const mode=match[1], number='+'+match[2];
@@ -20,9 +20,19 @@
     note.textContent='Otwiera aplikację telefonu. Połączenie wykonujesz samodzielnie.';
     return;
   }
+  function czOffer_(key) {
+    if (!/^v2[23lumx][gdsio]$/.test(key)) return '';
+    const item = key[2], city = key[3];
+    const where = {g:'w Gdańsku', d:'w Gdyni', s:'w Sopocie'}[city];
+    const hello = 'Dzień dobry, tu CleanZone. ';
+    if (item === 'm') return hello + 'Dziękujemy za zgłoszenie dotyczące prania materaca' + (where ? ' ' + where : '') + '. Czy to materac jedno- czy dwuosobowy?';
+    if (item === 'x') return hello + 'Chętnie przygotujemy wycenę' + (where ? ' ' + where : '') + '. Co dokładnie mamy wyczyścić?';
+    const price = {'2':'kanapy 2-osobowej kosztuje 180 zł', '3':'kanapy 3–4-osobowej kosztuje 200–220 zł', l:'narożnika L kosztuje 240–260 zł', u:'narożnika U kosztuje od 260 zł'}[item];
+    return hello + 'Pranie ' + price + (where ? '. Dojazd ' + where + ' jest w cenie. Co bardziej pasuje – rano czy po południu?' : '. Sprawdzimy koszt dojazdu. Jaka to miejscowość?');
+  }
   const source=match[3];
   const where = source === 'fb' ? ' na Facebooku' : source === 'ig' ? ' na Instagramie' : '';
-  const msg = 'Dzień dobry, tu CleanZone. Dziękujemy za zgłoszenie' + where + '. Czy chodzi o pranie kanapy, narożnika czy innego mebla?';
+  const msg = czOffer_(source) || 'Dzień dobry, tu CleanZone. Dziękujemy za zgłoszenie' + where + '. Czy chodzi o pranie kanapy, narożnika czy innego mebla?';
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   a.textContent='Otwórz Wiadomości';
   a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
