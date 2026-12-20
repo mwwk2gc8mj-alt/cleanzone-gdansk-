@@ -81,7 +81,7 @@
   const originalBookingLinks = new Map(handoffLinks.map(link => [link,link.getAttribute('href')]));
   function updateCalendarLinks() {
     const state = new URLSearchParams({ cart: [...chosen].map(([id,n]) => id+':'+n).join(','), dry: drying.checked ? '1' : '0' });
-    const target = new URL('/calendar', document.querySelector('meta[name="cleanzone-api"]').content);
+    const target = new URL('/rezerwacja.html?v=20261220-booking4', location.origin);
     target.hash = state.toString();
     for (const link of handoffLinks) link.setAttribute('href', chosen.size ? target.href : originalBookingLinks.get(link));
   }

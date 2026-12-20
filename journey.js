@@ -90,7 +90,7 @@
     if (href.startsWith('tel:')) track('phone_click', {action_location:actionLocation});
     else if (href.startsWith('sms:')) track('sms_click', {action_location:actionLocation});
     else if (href.startsWith('https://wa.me/')) track('whatsapp_click', {action_location:actionLocation});
-    else if (/#(?:rezerwacja|bookingForm)$/.test(href)) track('booking_cta_click', {action_location:actionLocation});
+    else if (element.matches('[data-booking-calendar-entry]') || /#(?:rezerwacja|bookingForm)$/.test(href)) track('booking_cta_click', {action_location:actionLocation});
     else if (href.includes('#')) {
       const id = href.slice(href.lastIndexOf('#')+1);
       if (sections.has(id)) track('navigation_click', {section_id:id,action_location:actionLocation});
