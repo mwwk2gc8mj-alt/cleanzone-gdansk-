@@ -1,0 +1,76 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zaproponuj termin | CleanZone</title><style>
+:root{color-scheme:dark;--ink:#11120f;--panel:#1b1c18;--yellow:#ffd600;--paper:#f4f3ed;--muted:#a6a79c;--line:#ffffff22;--green:#99d9ad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -35%,#353014,transparent 58%),var(--ink);color:var(--paper);font:16px/1.5 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}main{width:min(980px,100%);margin:auto;padding:40px 24px 60px}.logo{display:flex;align-items:center;gap:12px;padding-bottom:19px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:1.9px;color:var(--muted)}.logo b{font-size:17px;font-weight:900;color:var(--paper);letter-spacing:-.7px}.logo b em{color:var(--yellow);font-style:normal}.logo span{border-left:1px solid var(--line);padding-left:12px}h1{font-size:clamp(35px,6.6vw,66px);line-height:1.03;margin:25px 0 7px;letter-spacing:-.065em;font-weight:620}h1 span{color:var(--yellow)}p{margin-top:0}main>p{margin-bottom:20px;color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:28px;align-items:start}.card>.hint,.card>button,.card>.status{grid-column:1/-1}.card>.hint{border-top:1px solid var(--line);padding-top:15px;margin-bottom:12px}fieldset{border:0;padding:0;margin:0 0 10px;min-width:0}legend,label{font-weight:700}legend{font-size:18px;margin-bottom:10px;padding:0;letter-spacing:-.025em}label{display:block;margin-bottom:14px;font-size:14px}input,select{width:100%;margin-top:5px;padding:11px 12px;border:1px solid #ffffff36;border-radius:8px;background:#11120f;color:var(--paper);font:inherit;min-height:46px;font-size:16px}input::placeholder{color:var(--muted)}button{font:inherit;font-weight:700;border-radius:8px;border:1px solid #ffffff30;background:#22231e;padding:9px 12px;min-height:44px;color:inherit;cursor:pointer}button:not(:disabled):hover{border-color:var(--yellow)}button[aria-pressed=true],button[type=submit]{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}button[type=submit]{width:100%;min-height:52px;font-weight:800}button:disabled{opacity:.42;cursor:default}button[type=submit]:disabled{background:#393929;border-color:#393929;color:#d9d9c3;opacity:1}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #c6bbff;outline-offset:3px}.hint{font-size:13px;color:var(--muted);margin:10px 0 0}.status:not(:empty){border-radius:8px;background:#262519;padding:12px;margin:12px 0 0}.demo{border:1px solid #ffd60050;border-radius:8px;color:#ffeb86;background:#ffd60012;padding:9px 12px;margin:12px 0;font-size:13px}[hidden]{display:none!important}
+.monthbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:2px 0 10px}.monthbar button{font-size:23px;padding:0;line-height:1}.monthbar strong{text-transform:capitalize}.week,.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.week{font-size:11px;letter-spacing:.03em;color:var(--muted);padding:0 0 6px}.day{position:relative;padding:0 0 4px;min-width:0;background:#22231e;border-color:transparent;font-weight:600}.day.available{border-color:#99d9ad50}.day.available:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--green);bottom:5px;left:calc(50% - 2px)}.day[aria-expanded=true]{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}.day[aria-expanded=true]:after{background:#245535}.day[aria-current=date]:not([aria-expanded=true]){box-shadow:inset 0 0 0 1px #ffd60080}.expanded{grid-column:1/-1;background:#11120f;border:1px solid var(--line);border-radius:10px;margin:1px 0 4px;padding:10px;text-align:left}.expanded strong{font-size:14px}.hours{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.hours button{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 3px;font-size:13px}.hours .free:not([aria-pressed=true]){color:var(--green);border-color:#99d9ad66;background:#1a2a1e}.hours .taken{color:#ffb5ad;border-color:#9c4c4566;background:#2c1d1b;opacity:1}.hours .closed{color:var(--muted);opacity:1;background:#22231e}.hours span:first-child{font-size:16px}
+@media(max-width:700px){main{padding:24px 16px 38px}.card{grid-template-columns:1fr;padding:16px}.logo{padding-bottom:14px}h1{margin-top:21px}}@media(max-width:365px){main{padding-left:12px;padding-right:12px}.card{padding:12px}.week,.monthgrid{gap:3px}.hours button{font-size:12px}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s,color .15s}}
+</style><main><div class="logo"><b>CLEAN<em>ZONE</em></b><span>TRÓJMIASTO</span></div><h1>Zarezerwuj <span>termin prania.</span></h1><p>Wybierz dzień i godzinę. Potwierdzimy wizytę SMS-em.</p><div id="preview" class="demo" hidden>Podgląd testowy. Terminy są przykładowe, SMS nie zostanie wysłany.</div><form class="card" id="booking"><fieldset><legend>1. Wybierz dzień i godzinę</legend><div class="monthbar"><button id="prev" type="button" aria-label="Poprzedni miesiąc">‹</button><strong id="month" aria-live="polite"></strong><button id="next" type="button" aria-label="Następny miesiąc">›</button></div><div class="week" aria-hidden="true"><span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span></div><div class="monthgrid" id="days"></div><p class="hint">Zielona kropka oznacza, że tego dnia jest wolna godzina.</p></fieldset><fieldset><legend>2. Szczegóły wizyty</legend><label>Co wyprać?<select name="service" required><option value="">Wybierz usługę</option><option value="Kanapa">Kanapa</option><option value="Narożnik">Narożnik</option><option value="Materac">Materac</option><option value="Krzesła lub fotele">Krzesła lub fotele</option><option value="Inne">Inne</option></select></label><label>Telefon<input name="phone" type="tel" autocomplete="tel" maxlength="24" required placeholder="+48"></label><label>Adres wizyty<input name="address" autocomplete="street-address" maxlength="160" required placeholder="Ulica, numer, miejscowość"></label><label hidden>Strona<input name="website" tabindex="-1" autocomplete="off"></label></fieldset><p class="hint">Wysłanie formularza to prośba o termin, nie potwierdzenie wizyty. Podane dane wykorzystamy do obsługi zgłoszenia.</p><button disabled type="submit">Wyślij zgłoszenie</button><div class="status" id="status" role="status" aria-live="polite"></div></form></main><section id="not-open" hidden style="padding:20px;border:1px solid #494b40;border-radius:12px"><strong>Rezerwacja online jeszcze niedostępna.</strong><p>Chcesz umówić pranie? Użyj naszego zwykłego formularza.</p><a style="color:#ffd600" href="/#rezerwacja">Zapytaj o termin ↗</a></section>
+<script type="module">
+const viewingDemo = new URLSearchParams(location.search).get('podglad')==='1';
+if(!viewingDemo){document.querySelector('#booking').hidden=true;document.querySelector('#not-open').hidden=false;}
+
+const tz='Europe/Warsaw';
+const sampleFmt=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function local(v){return Object.fromEntries(sampleFmt.formatToParts(new Date(v)).filter(p=>p.type!=='literal').map(p=>[p.type,+p.value]));}
+const isVisitTime=v=>{if(!Number.isFinite(Date.parse(v)))return false;const p=local(v);return p.minute===0&&(p.hour===10||p.hour===15);};
+function examples(now){
+ const p=local(now);
+ return [1,2,3,7,12,18,24,29].flatMap((delta,i)=>[10,15].map(h=>{
+ const base=Date.UTC(p.year,p.month-1,p.day+delta,h);
+ const offset=local(base).hour-h;
+ return {value:new Date(base-offset*3600000).toISOString(),taken:i===2?h===15:(i+h)%4===0};
+ }));
+}
+const demoData=examples(Date.now()), demoBusy=demoData.filter(x=>x.taken).map(x=>x.value); let demoAvailable=demoData.filter(x=>!x.taken).map(x=>x.value);
+const fetch=async (url,options)=>{const response=(n,obj)=>new Response(JSON.stringify(obj),{status:n});if(url==='/api/slots')return response(200,{demo:true,slots:demoAvailable,booked:demoBusy});
+const v=JSON.parse(options.body);if(!/^(?:48)?[0-9]{9}$/.test(v.phone.replace(/\D/g,''))||v.address.trim().length<5)return response(400,{});
+if(!demoAvailable.includes(v.slot))return response(409,{});demoAvailable=demoAvailable.filter(t=>t!==v.slot);demoBusy.push(v.slot);return response(201,{demo:true,pending:true});};
+const form=document.querySelector('form'),days=document.querySelector('#days'),status=document.querySelector('#status'),submit=form.querySelector('button[type=submit]'),monthLabel=document.querySelector('#month'),prev=document.querySelector('#prev'),next=document.querySelector('#next');
+const wall=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'});
+const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const localKey=v=>{const p=Object.fromEntries(wall.formatToParts(new Date(v)).map(v=>[v.type,v.value]));return [p.year,p.month,p.day].join('-');};
+const today=localKey(Date.now()), base=new Date(today+'T12:00Z'), max=new Date(base.getTime()+31*86400000).toISOString().slice(0,10);
+let offset=0,all=[],busy=[],day=null,selected=null;
+function display(s,o){ return new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',...o}).format(new Date(s)); }
+function draw(focusDate=false,focusTime=false){
+ const m=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth()+offset,1));
+ const prefix=m.toISOString().slice(0,7), year=m.getUTCFullYear(),mon=m.getUTCMonth();
+ monthLabel.textContent=display(Date.UTC(year,mon,8),{month:'long',year:'numeric'});
+ prev.disabled=offset<=0;next.disabled=prefix>=max.slice(0,7);
+ days.replaceChildren();
+ const count=new Date(Date.UTC(year,mon+1,0)).getUTCDate(), start=(m.getUTCDay()+6)%7;
+ for(let i=0;i<Math.ceil((start+count)/7)*7;i++){
+  const n=i-start+1;
+  if(n>=1&&n<=count){
+   const k=prefix+'-'+String(n).padStart(2,'0'),btn=document.createElement('button');
+   btn.type='button';btn.className='day';btn.textContent=String(n);
+   btn.setAttribute('aria-label',display(k+'T12:00Z',{day:'numeric',month:'long',year:'numeric'}));
+   btn.setAttribute('aria-expanded',String(day===k));btn.disabled=k<today||k>max;
+   if(all.some(v=>localKey(v)===k))btn.classList.add('available');
+   if(k===today)btn.setAttribute('aria-current','date');
+   btn.onclick=()=>{day=k===day?null:k;selected=null;draw(true);};
+   days.append(btn);if(focusDate&&day===k)btn.focus();
+  }else{const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');days.append(blank);}
+  if(i%7===6&&day?.startsWith(prefix)&&Number(day.slice(-2))>n-7&&Number(day.slice(-2))<=n){
+   const panel=document.createElement('div');panel.className='expanded';
+   const label=document.createElement('strong');label.textContent=display(day+'T12:00Z',{weekday:'long',day:'numeric',month:'long'});panel.append(label);
+   const hours=document.createElement('div');hours.className='hours';panel.append(hours);
+   for(const at of ['10:00','15:00']){
+    const s=all.find(v=>localKey(v)===day&&time.format(new Date(v))===at);
+    const taken=busy.some(v=>localKey(v)===day&&time.format(new Date(v))===at);
+    const b=document.createElement('button');b.type='button';b.disabled=!s;b.className=s?'free':taken?'taken':'closed';
+    const mark=document.createElement('span');mark.textContent=s?'✓':taken?'×':'–';mark.setAttribute('aria-hidden','true');
+    const words=document.createElement('span');words.textContent=at+' · '+(s?'Dostępne':taken?'Zajęte':'Niedostępne');b.append(mark,words);
+    if(s){b.setAttribute('aria-pressed',String(selected===s));b.onclick=()=>{selected=s;draw(false,true);};}
+    hours.append(b);if(focusTime&&s&&s===selected)b.focus();
+   }
+   days.append(panel);
+  }
+ }
+ submit.disabled=!selected;
+}
+prev.onclick=()=>{if(offset){offset--;day=null;selected=null;draw();}};
+next.onclick=()=>{if(!next.disabled){offset++;day=null;selected=null;draw();}};
+async function load(){const r=await fetch('/api/slots');if(!r.ok)throw Error();const v=await r.json();all=v.slots;busy=v.booked||[];document.querySelector('#preview').hidden=!v.demo;if(!all.includes(selected))selected=null;draw();}
+form.addEventListener('submit',async e=>{e.preventDefault();if(!selected)return;submit.disabled=true;status.textContent='Wysyłamy zgłoszenie…';try{const r=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),slot:selected})});const v=await r.json();if(r.status===409){await load();status.textContent='To okno jest już zajęte. Wybierz inny termin.';return;}if(!r.ok){status.textContent=r.status===400?'Sprawdź numer telefonu i adres.':'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.';return;}form.querySelectorAll('fieldset').forEach(el=>el.hidden=true);submit.hidden=true;status.textContent=(v.demo?'Test zapisany. SMS nie został wysłany. ':'Otrzymaliśmy prośbę. ')+display(selected,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Wizytę potwierdzimy SMS-em.';}catch{status.textContent='Nie udało się sprawdzić wyniku. Spróbuj ponownie.';}finally{submit.disabled=!selected;}});
+if(viewingDemo) load().catch(()=>{status.textContent='Nie udało się pobrać terminów. Odśwież stronę.';});
+</script>
