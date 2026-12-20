@@ -215,7 +215,7 @@
     const saved = state.get('cart') || '';
     if (saved.length <= 300) for (const part of saved.split(',')) {
       const [id,n,...rest] = part.split(':');
-      if (!rest.length && controls.has(id) && /^\\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 20) chosen.set(id,Number(n));
+      if (!rest.length && controls.has(id) && /^[0-9]+$/.test(n) && Number(n) >= 1 && Number(n) <= 20) chosen.set(id,Number(n));
     }
     drying.checked = state.get('dry') === '1';
     history.replaceState(history.state,'','#cennik');
