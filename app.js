@@ -77,6 +77,14 @@
   // One line per type in the request, one price per item in the existing estimator.
   const chosen = new Map();
   const controls = new Map();
+  const handoffLinks = $('a[data-booking-calendar-entry]');
+  const originalBookingLinks = new Map(handoffLinks.map(link => [link,link.getAttribute('href')]));
+  function updateCalendarLinks() {
+    const state = new URLSearchParams({ cart: [...chosen].map(([id,n]) => id+':'+n).join(','), dry: drying.checked ? '1' : '0' });
+    const target = new URL('/calendar', document.querySelector('meta[name="cleanzone-api"]').content);
+    target.hash = state.toString();
+    for (const link of handoffLinks) link.setAttribute('href', chosen.size ? target.href : originalBookingLinks.get(link));
+  }
   function selectionText() {
     return [...chosen].map(([id,n]) => controls.get(id).title + (n > 1 ? ' × ' + n : '')).join(', ');
   }
@@ -118,6 +126,7 @@
       line('Wycena po ustaleniu szczegółów.', chosen.has('rug') ? 'Podaj wymiary dywanu w uwagach.' : 'Minimum zamówienia to 150 zł.');
     }
     $('#toastQuote').textContent = price;
+    updateCalendarLinks();
   }
   drying.addEventListener('change', renderDrying);
   $$('[data-add-drying]').forEach(link => link.addEventListener('click', () => { drying.checked = true; renderDrying(); }));
@@ -181,7 +190,7 @@
     wrap.append(minus,count,plus);
     controls.set(id,{plus,minus,count,title,card});
     plus.addEventListener('click', () => {
-      chosen.set(id,(chosen.get(id) || 0) + 1);
+      chosen.set(id,Math.min(20,(chosen.get(id) || 0) + 1));
       renderSelection();
     });
     minus.addEventListener('click', () => {
@@ -201,9 +210,20 @@
     if (select.value === 'multiple' || select.value === 'other' || select.value === 'rug') $('.booking-extra').open = true;
     renderSelection();
   });
+  if (location.hash.startsWith('#cennik?')) {
+    const state = new URLSearchParams(location.hash.slice(8));
+    const saved = state.get('cart') || '';
+    if (saved.length <= 300) for (const part of saved.split(',')) {
+      const [id,n,...rest] = part.split(':');
+      if (!rest.length && controls.has(id) && /^\\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 20) chosen.set(id,Number(n));
+    }
+    drying.checked = state.get('dry') === '1';
+    history.replaceState(history.state,'','#cennik');
+    requestAnimationFrame(() => $('#cennik').scrollIntoView());
+  }
   renderSelection();
 
-  $$('.compare-images input').forEach(range => { range.addEventListener('input', () => range.closest('.compare-images').style.setProperty('--split', `${range.value}%`)); });
+  $('.compare-images input').forEach(range => { range.addEventListener('input', () => range.closest('.compare-images').style.setProperty('--split', `${range.value}%`)); });
   const dock = $('.mobile-dock');
   const dockObserver = new IntersectionObserver(([entry]) => {
     dock.classList.toggle('dock-hidden', entry.isIntersecting);
