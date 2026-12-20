@@ -77,7 +77,7 @@
   // One line per type in the request, one price per item in the existing estimator.
   const chosen = new Map();
   const controls = new Map();
-  const handoffLinks = $('a[data-booking-calendar-entry]');
+  const handoffLinks = $$('a[data-booking-calendar-entry]');
   const originalBookingLinks = new Map(handoffLinks.map(link => [link,link.getAttribute('href')]));
   function updateCalendarLinks() {
     const state = new URLSearchParams({ cart: [...chosen].map(([id,n]) => id+':'+n).join(','), dry: drying.checked ? '1' : '0' });
@@ -223,7 +223,7 @@
   }
   renderSelection();
 
-  $('.compare-images input').forEach(range => { range.addEventListener('input', () => range.closest('.compare-images').style.setProperty('--split', `${range.value}%`)); });
+  $$('.compare-images input').forEach(range => { range.addEventListener('input', () => range.closest('.compare-images').style.setProperty('--split', `${range.value}%`)); });
   const dock = $('.mobile-dock');
   const dockObserver = new IntersectionObserver(([entry]) => {
     dock.classList.toggle('dock-hidden', entry.isIntersecting);
