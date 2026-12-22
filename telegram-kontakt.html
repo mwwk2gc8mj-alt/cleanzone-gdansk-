@@ -5,7 +5,7 @@
 <script>
 (() => {
   const render = () => {
-  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta|v2[23lumx][gdsio]))?$/.exec(location.hash);
+  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta|v2[23lumx][gdsio]|v3mo))?$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
   if (!match || (match[1]==='call' && match[3])) return;
   const mode=match[1], number='+'+match[2];
@@ -21,6 +21,7 @@
     return;
   }
   function czOffer_(key) {
+    if (key === 'v3mo') return 'Dzień dobry, tu CleanZone. Pranie małego materaca od 80 zł, dużego od 150 zł. Minimum zamówienia z dojazdem to 150 zł. Jaką szerokość ma materac?';
     if (!/^v2[23lumx][gdsio]$/.test(key)) return '';
     const item = key[2], city = key[3];
     const where = {g:'w Gdańsku', d:'w Gdyni', s:'w Sopocie'}[city];
