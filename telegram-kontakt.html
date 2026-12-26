@@ -5,7 +5,7 @@
 <script>
 (() => {
   const render = () => {
-  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/(fb|ig|meta|v2[23lumx][gdsio]|v3mo))?$/.exec(location.hash);
+  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/((?:fb|ig|meta)(?:-(?:v2[23lumx][gdsio]|v3mo))?|v2[23lumx][gdsio]|v3mo))?$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
   if (!match || (match[1]==='call' && match[3])) return;
   const mode=match[1], number='+'+match[2];
@@ -20,20 +20,23 @@
     note.textContent='Otwiera aplikację telefonu. Połączenie wykonujesz samodzielnie.';
     return;
   }
-  function czOffer_(key) {
-    if (key === 'v3mo') return 'Dzień dobry, tu CleanZone. Pranie małego materaca od 80 zł, dużego od 150 zł. Minimum zamówienia z dojazdem to 150 zł. Jaką szerokość ma materac?';
-    if (!/^v2[23lumx][gdsio]$/.test(key)) return '';
+  function czDraftText_(key, platform) {
+    const where = platform === 'fb' ? ' na Facebooku' : platform === 'ig' ? ' na Instagramie' : '';
+    const hello = 'Dzień dobry, tu CleanZone. Piszę w sprawie zgłoszenia' + where + ' dotyczącego prania tapicerki. ';
+    if (key === 'v3mo') return hello + 'Pranie małego materaca od 80 zł, dużego od 150 zł. Minimum zamówienia z dojazdem to 150 zł. Jaką szerokość ma materac?';
+    if (!/^v2[23lumx][gdsio]$/.test(key)) return hello + 'Proszę napisać, co jest do wyczyszczenia, a podam orientacyjną cenę.';
     const item = key[2], city = key[3];
-    const where = {g:'w Gdańsku', d:'w Gdyni', s:'w Sopocie'}[city];
-    const hello = 'Dzień dobry, tu CleanZone. ';
-    if (item === 'm') return hello + 'Dziękujemy za zgłoszenie dotyczące prania materaca' + (where ? ' ' + where : '') + '. Czy to materac jedno- czy dwuosobowy?';
-    if (item === 'x') return hello + 'Chętnie przygotujemy wycenę' + (where ? ' ' + where : '') + '. Co dokładnie mamy wyczyścić?';
+    const place = {g:'w Gdańsku', d:'w Gdyni', s:'w Sopocie'}[city];
+    if (item === 'm') return hello + 'Pranie małego materaca od 80 zł, dużego od 150 zł. Minimum zamówienia z dojazdem to 150 zł. Jaką szerokość ma materac?';
+    if (item === 'x') return hello + 'Proszę napisać, jakie meble są do wyczyszczenia, a podam orientacyjną cenę.';
     const price = {'2':'kanapy 2-osobowej kosztuje 180 zł', '3':'kanapy 3–4-osobowej kosztuje 200–220 zł', l:'narożnika L kosztuje 240–260 zł', u:'narożnika U kosztuje od 260 zł'}[item];
-    return hello + 'Pranie ' + price + (where ? '. Dojazd ' + where + ' jest w cenie. Co bardziej pasuje – rano czy po południu?' : '. Sprawdzimy koszt dojazdu. Jaka to miejscowość?');
+    return hello + 'Pranie ' + price + (place ? '. Dojazd ' + place + ' jest w cenie.' : '. Jaka to miejscowość?');
   }
-  const source=match[3];
-  const where = source === 'fb' ? ' na Facebooku' : source === 'ig' ? ' na Instagramie' : '';
-  const msg = czOffer_(source) || 'Dzień dobry, tu CleanZone. Dziękujemy za zgłoszenie' + where + '. Czy chodzi o pranie kanapy, narożnika czy innego mebla?';
+  const source=match[3] || 'meta';
+  const parts=source.split('-');
+  const platform=/^(fb|ig|meta)$/.test(parts[0]) ? parts[0] : 'meta';
+  const key=parts.length===2 ? parts[1] : /^(v2|v3)/.test(source) ? source : '';
+  const msg=czDraftText_(key, platform);
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   a.textContent='Otwórz Wiadomości';
   a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
@@ -45,7 +48,7 @@
     try { await navigator.clipboard.writeText(msg); copy.textContent='Skopiowano'; }
     catch (_) { box.focus(); box.select(); }
   };
-  if (source) {
+  if (match[3]) {
     try { location.assign(a.href); } catch (_) { /* The manual link remains available. */ }
   }
   };
