@@ -5,7 +5,7 @@
 <script>
 (() => {
   const render = () => {
-  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/((?:fb|ig|meta)(?:-(?:v2[23lumx][gdsio]|v3mo))?|v2[23lumx][gdsio]|v3mo))?$/.exec(location.hash);
+  const match = /^#(sms|call)\/([1-9]\d{9,14})(?:\/((?:fb|ig|meta)(?:-(?:v2[23lumx][gdsio]|v3mo))?|v2[23lumx][gdsio]|v3mo|v4[023luknmsbxfrhcatp][ton]))?$/.exec(location.hash);
   history.replaceState(null,'',location.pathname);
   if (!match || (match[1]==='call' && match[3])) return;
   const mode=match[1], number='+'+match[2];
@@ -19,6 +19,47 @@
     a.href='tel:'+number;
     note.textContent='Otwiera aplikację telefonu. Połączenie wykonujesz samodzielnie.';
     return;
+  }
+  function czOfferV4_(key, whatsapp) {
+    if (!/^v4[023luknmsbxfrhcatp][ton]$/.test(key)) return '';
+    const item = key[2], city = key[3];
+    const prices = {
+      '0': 'kanapy 2-osobowej kosztuje 180 zł, a narożnika w kształcie L 240–260 zł',
+      '2': 'kanapy 2-osobowej kosztuje 180 zł',
+      '3': 'kanapy 3–4-osobowej kosztuje 200–220 zł',
+      l: 'narożnika w kształcie L kosztuje 240–260 zł',
+      u: 'narożnika w kształcie U kosztuje od 260 zł',
+      k: 'kanapy kosztuje od 180 zł',
+      n: 'narożnika kosztuje od 240 zł',
+      m: 'małego materaca kosztuje 80–150 zł, a dużego 150–230 zł',
+      s: 'małego materaca kosztuje 80–150 zł',
+      b: 'dużego materaca kosztuje 150–230 zł',
+      f: 'fotela kosztuje od 65 zł',
+      r: 'dywanu kosztuje od 17 zł/m²',
+      h: 'zagłówka kosztuje 130 zł',
+      c: 'krzesła kosztuje od 30 zł',
+      a: 'siedziska krzesła kosztuje 30 zł',
+      t: 'krzesła z oparciem kosztuje 40 zł',
+      p: 'krzesła biurowego kosztuje 45–55 zł'
+    };
+    const questions = {
+      '0': 'Co mamy wyczyścić – kanapę, narożnik czy inny mebel?',
+      k: 'Ile osób mieści się na kanapie?',
+      n: 'Czy narożnik ma kształt litery L czy U?',
+      m: 'Jaką szerokość ma materac?',
+      x: 'Jakie meble mamy wyczyścić?',
+      c: 'Ile krzeseł mamy wyczyścić?',
+      r: 'Jaką powierzchnię ma dywan?'
+    };
+    const hello = 'Dzień dobry, tu CleanZone.';
+    const price = item === 'x' ? 'Chętnie przygotujemy wycenę.' : 'Pranie ' + prices[item] + '.';
+    const minimum = 'msbfhrcatp'.includes(item) ? ' Minimum zamówienia to 150 zł.' : '';
+    const travel = city === 't' ? ' Dojazd w Trójmieście jest w cenie.' : '';
+    const question = questions[item] || (city === 'n' ? 'W jakiej miejscowości mamy wykonać usługę?' : 'Jaki dzień najbardziej Państwu odpowiada?');
+    const body = price + minimum + travel;
+    return whatsapp
+      ? hello + ' Dziękujemy za zapytanie o pranie tapicerki.\n\n' + body + '\n\n' + question
+      : hello + ' ' + body + ' ' + question;
   }
   function czDraftText_(key, platform) {
     const where = platform === 'fb' ? ' na Facebooku' : platform === 'ig' ? ' na Instagramie' : '';
@@ -36,7 +77,7 @@
   const parts=source.split('-');
   const platform=/^(fb|ig|meta)$/.test(parts[0]) ? parts[0] : 'meta';
   const key=parts.length===2 ? parts[1] : /^(v2|v3)/.test(source) ? source : '';
-  const msg=czDraftText_(key, platform);
+  const msg=czOfferV4_(source, false) || czDraftText_(key, platform);
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   a.textContent='Otwórz Wiadomości';
   a.href='sms:'+number+(apple?'&body=':'?body=')+encodeURIComponent(msg);
