@@ -17,11 +17,12 @@ a{color:#ffd600}#fallback{max-width:560px;margin:12vh auto;padding:24px}
 <body>
 <main id="booking-main">
 <section id="fallback" role="status">
- <strong>Ładujemy kalendarz CleanZone…</strong>
+ <strong id="calendar-load-message">Ładujemy kalendarz CleanZone…</strong>
+ <p><button id="calendar-retry" type="button" hidden>Spróbuj ponownie</button></p>
  <p><a id="direct" href="https://cleanzone-booking.tftuyiuhj.chatgpt.site/calendar">Otwórz kalendarz bezpośrednio</a></p>
  <a href="/#rezerwacja">Formularz kontaktowy</a>
 </section>
-<iframe hidden id="calendar" title="Kalendarz CleanZone" referrerpolicy="no-referrer"></iframe>
+<iframe hidden id="calendar" data-clarity-mask="true" title="Kalendarz CleanZone" referrerpolicy="no-referrer"></iframe>
 </main>
 <footer><a href="/#cennik">Wróć do cennika</a></footer>
 <script>
@@ -48,7 +49,53 @@ if(new URLSearchParams(location.search).get('podglad')!=='1'){
    script.onload=script.onerror=resolve;
    document.head.append(script);
   })));
+  // Replay remains optional: the existing same-origin helper decides consent and loads
+  // the Clarity vendor script only after opt-in. It cannot block the calendar or GA/Meta.
+  const clarityHelper=new Promise(resolve=>{
+   const script=document.createElement('script');
+   script.async=true;script.src='/clarity.js?v=20270101-calendar1';
+   script.onload=script.onerror=resolve;
+   document.head.append(script);
+  });
   const seen=new Set();
+  let loadWatchdog=null;
+  const fallbackMessage=document.getElementById('calendar-load-message');
+  const retry=document.getElementById('calendar-retry');
+  const clarityStages=new Map([
+   ['ready','booking_calendar_ready'],['view','form_view'],['start','booking_form_start'],
+   ['attempt','booking_submit_attempt'],['error','booking_submit_error'],
+   ['unknown','booking_submit_unknown'],['accepted','booking_submit_success'],
+   ['timeout','booking_calendar_timeout']
+  ]);
+  function savedClarityConsent(){
+   try{
+    const c=JSON.parse(localStorage.getItem('cleanzone-measurement-consent-v5'));
+    return c?.choice==='yes'&&c.expires>Date.now();
+   }catch{return false;}
+  }
+  function clarityStage(type,wasAllowed=savedClarityConsent()){
+   const name=clarityStages.get(type);
+   if(!name||!wasAllowed)return;
+   // Only the fixed event name crosses into Clarity: never message payload, ID, URL,
+   // selected slot, form contents or error details. No replay if consent is missing.
+   void clarityHelper.then(()=>{
+    if(savedClarityConsent())window.cleanzoneClarityEvent?.(name);
+   }).catch(()=>{});
+  }
+  function startCalendar(){
+   if(ready)return;
+   clearTimeout(loadWatchdog);
+   fallbackMessage.textContent='Ładujemy kalendarz CleanZone…';
+   retry.hidden=true;
+   loadWatchdog=setTimeout(()=>{
+    if(ready)return;
+    fallbackMessage.textContent='Nie udało się załadować kalendarza. Spróbuj ponownie lub otwórz go bezpośrednio.';
+    retry.hidden=false;
+    clarityStage('timeout');
+   },10000);
+   frame.src=dest.href;
+  }
+  retry.addEventListener('click',startCalendar);
   function consent(){
    try{
     const c=JSON.parse(localStorage.getItem('cleanzone-measurement-consent-v5'));
@@ -71,16 +118,20 @@ if(new URLSearchParams(location.search).get('podglad')!=='1'){
    if(e.origin!==dest.origin||e.source!==frame.contentWindow)return;
    const type=e.data?.calendar;
    if(type==='ready'){
+    if(ready)return;
+    clearTimeout(loadWatchdog);
+    clarityStage('ready');
     frame.hidden=false;
     document.getElementById('fallback').hidden=true;
     ready=true;sendSource();return;
    }
    if(!ready)return;
+   const clarityWasAllowed=savedClarityConsent();
    if(['attempt','accepted','error','unknown'].includes(type))document.querySelector('footer a').toggleAttribute('inert',type==='attempt');
    await helpers;
    if(!consent())return;
    const fields={form_id:'calendar',page_type:'booking',tracking_version:'20261220-calendar'};
-   if(events.has(type)){window.cleanzoneMeasurement?.(events.get(type),fields);return;}
+   if(events.has(type)){clarityStage(type,clarityWasAllowed);window.cleanzoneMeasurement?.(events.get(type),fields);return;}
    const id=e.data?.requestId;
    if(type!=='accepted'||typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||seen.has(id))return;
    seen.add(id);
@@ -88,10 +139,11 @@ if(new URLSearchParams(location.search).get('podglad')!=='1'){
     if(sessionStorage.getItem('cz-last-receipt')===id)return;
     sessionStorage.setItem('cz-last-receipt',id);
    }catch{}
+   clarityStage('accepted',clarityWasAllowed);
    try{window.cleanzoneMeasurement?.('generate_lead',{...fields,event_id:id});}catch{}
    try{window.fbq?.('track','Lead',{content_name:'calendar'},{eventID:id});}catch{}
   });
-  frame.src=dest.href;
+  startCalendar();
  }
 }
 </script>
